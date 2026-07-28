@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Infant Mortality Rate — Ireland — CSO VSA94</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <div id="main-layout">
+      <!-- LEFT PANEL -->
+      <div id="left-panel">
+        <header>
+          <h1>Infant Mortality Rate</h1>
+          <p class="subtitle">Stillbirths &amp; Infant Mortality Rates per 1,000 Births</p>
+        </header>
+
+        <div id="legend-row">
+          <div id="legend-container">
+            <span class="legend-label" id="legend-max">10</span>
+            <div class="legend-bar-v" id="legend-bar"></div>
+            <span class="legend-label" id="legend-min">0</span>
+            <span class="legend-unit">per 1,000</span>
+          </div>
+          <div id="cb-mode-picker">
+            <button class="cb-btn active" data-cb="normal" title="Default vision">
+              <span class="cb-swatch diagonal-split">
+                <span class="cb-color-hot" style="background:#C0392B"></span>
+                <span class="cb-color-cold" style="background:#27AE60"></span>
+                <span class="cb-diagonal-line"></span>
+              </span>
+              <span class="cb-label">Default</span>
+            </button>
+            <button class="cb-btn" data-cb="deuteranopia" title="Deuteranopia">
+              <span class="cb-swatch diagonal-split">
+                <span class="cb-color-hot" style="background:#D4A017"></span>
+                <span class="cb-color-cold" style="background:#3A0088"></span>
+                <span class="cb-diagonal-line"></span>
+              </span>
+              <span class="cb-label">Deuteranopia</span>
+            </button>
+            <button class="cb-btn" data-cb="protanopia" title="Protanopia">
+              <span class="cb-swatch diagonal-split">
+                <span class="cb-color-hot" style="background:#CC0044"></span>
+                <span class="cb-color-cold" style="background:#00AA88"></span>
+                <span class="cb-diagonal-line"></span>
+              </span>
+              <span class="cb-label">Protanopia</span>
+            </button>
+            <button class="cb-btn" data-cb="greyscale" title="Greyscale">
+              <span class="cb-swatch diagonal-split">
+                <span class="cb-color-hot" style="background:#222222"></span>
+                <span class="cb-color-cold" style="background:#cccccc"></span>
+                <span class="cb-diagonal-line"></span>
+              </span>
+              <span class="cb-label">Greyscale</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="hover-info">
+          <div id="hover-title-row">
+            <img id="hover-flag" src="" alt="" onerror="this.style.display='none'" class="hidden">
+            <div id="hover-title-text">
+              <div id="hover-name">Ireland — National</div>
+              <div id="hover-irish"></div>
+            </div>
+          </div>
+          <div id="hover-province"></div>
+          <div id="hover-rates"></div>
+          <div id="hover-pie-container"></div>
+          <div id="hover-prov-rates"></div>
+          <div id="hover-histogram"></div>
+          <div id="hover-subregions"></div>
+          <div id="hover-hint">Hover a county for local data · Click to pin</div>
+        </div>
+      </div>
+
+      <!-- CENTER -->
+      <div id="center-panel">
+        <div id="map-container">
+          <svg id="ireland-map" width="460" height="560"></svg>
+          <canvas id="particle-canvas"></canvas>
+        </div>
+        <div id="year-controls">
+          <label for="year-slider">Year: <span id="year-label">2011</span></label>
+          <input type="range" id="year-slider" min="2011" max="2023" value="2011" step="1">
+          <button id="scatter-plot-btn" title="View Births vs Deaths Scatter Plot">📊 Scatter Plot</button>
+          <span id="year-range-hint"></span>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div id="right-panel">
+        <div id="stat-list">
+          <h3>Statistic</h3>
+          <button class="stat-btn active" data-stat="VSA94C02">
+            <span class="stat-btn-name">Infant Mortality Rate</span>
+            <span class="stat-btn-def">Deaths of infants under 1 year of age per 1,000 live births.</span>
+          </button>
+          <button class="stat-btn" data-stat="VSA94C04">
+            <span class="stat-btn-name">Neonatal Mortality Rate</span>
+            <span class="stat-btn-def">Deaths of infants under 28 days of age per 1,000 live births.</span>
+          </button>
+          <button class="stat-btn" data-stat="VSA94C06">
+            <span class="stat-btn-name">Stillbirths Rate</span>
+            <span class="stat-btn-def">Foetal deaths at or after 24 weeks gestation per 1,000 total births.</span>
+          </button>
+          <button class="stat-btn" data-stat="VSA94C08">
+            <span class="stat-btn-name">Perinatal Mortality Rate</span>
+            <span class="stat-btn-def">Stillbirths plus early neonatal deaths (under 7 days) per 1,000 total births.</span>
+          </button>
+          <div id="active-filters-display" class="active-filters-display"></div>
+        </div>
+        
+        <!-- PINNED BAR CHART — right column -->
+        <div id="pinned-bar-panel" class="hidden">
+          <div id="pinned-bar-header">
+            <span class="pinned-bar-title">Pinned Counties</span>
+            <button id="clear-pinned">Clear all</button>
+          </div>
+          <div id="pinned-bar-chart-scroll">
+            <div id="pinned-bar-chart"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer id="site-footer">
+      Data source: <a href="https://data.cso.ie/table/VSA94" target="_blank" rel="noopener">CSO Table VSA94 — Stillbirths &amp; Infant Mortality</a> &middot; Central Statistics Office, Ireland
+    </footer>
+  </div>
+
+  <!-- Scatter Plot Modal -->
+  <div id="scatter-plot-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Births vs Deaths Scatter Plot - <span id="scatter-year-label">2011</span></h2>
+        <button id="close-scatter-modal" class="close-btn">&times;</button>
+      </div>
+      <div id="scatter-plot-container"></div>
+    </div>
+  </div>
+
+  <script>window.onerror = function(msg, url, line, col, err) { document.getElementById('app').insertAdjacentHTML('afterbegin', '<div style="background:red;color:white;padding:10px;font-size:14px;">JS Error: ' + msg + ' at ' + url + ':' + line + '</div>'); console.error(err); };</script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
